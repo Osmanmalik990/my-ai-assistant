@@ -1,0 +1,613 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My AI Assistant</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #212121;
+    color: white;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.app {
+    display: flex;
+    height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 260px;
+    background: #171717;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    transition: .3s;
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: bold;
+    padding: 15px 5px 25px;
+}
+
+.new-chat {
+    background: transparent;
+    border: 1px solid #555;
+    color: white;
+    padding: 13px;
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: left;
+    font-size: 15px;
+}
+
+.new-chat:hover {
+    background: #333;
+}
+
+.history {
+    margin-top: 25px;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.history-item {
+    padding: 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.history-item:hover {
+    background: #333;
+}
+
+.sidebar-bottom {
+    border-top: 1px solid #444;
+    padding-top: 15px;
+}
+
+.sidebar-bottom button {
+    width: 100%;
+    background: none;
+    color: white;
+    border: none;
+    padding: 12px;
+    text-align: left;
+    cursor: pointer;
+}
+
+/* Main */
+.main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.topbar {
+    height: 65px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 22px;
+    border-bottom: 1px solid #383838;
+}
+
+.topbar h2 {
+    font-size: 19px;
+}
+
+.topbar button {
+    background: #333;
+    border: none;
+    color: white;
+    padding: 9px 13px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 30px 15px;
+}
+
+.welcome {
+    text-align: center;
+    margin: 12vh auto 35px;
+}
+
+.welcome h1 {
+    font-size: 32px;
+    margin-bottom: 15px;
+}
+
+.welcome p {
+    color: #aaa;
+}
+
+.message {
+    max-width: 800px;
+    margin: 20px auto;
+    display: flex;
+    gap: 14px;
+    line-height: 1.7;
+}
+
+.avatar {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: #444;
+    font-size: 14px;
+}
+
+.user .avatar {
+    background: #6758d9;
+}
+
+.message-content {
+    flex: 1;
+    overflow-wrap: anywhere;
+    padding-top: 5px;
+}
+
+.message-content button {
+    margin-top: 10px;
+    background: #333;
+    color: white;
+    border: none;
+    padding: 7px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+/* Input */
+.input-area {
+    padding: 15px 20px 25px;
+    width: 100%;
+    max-width: 850px;
+    margin: auto;
+}
+
+.input-box {
+    display: flex;
+    align-items: flex-end;
+    background: #303030;
+    border: 1px solid #555;
+    border-radius: 18px;
+    padding: 12px;
+    gap: 10px;
+}
+
+textarea {
+    flex: 1;
+    background: transparent;
+    color: white;
+    border: none;
+    outline: none;
+    resize: none;
+    font-size: 16px;
+    font-family: inherit;
+    max-height: 150px;
+    min-height: 28px;
+    padding: 5px;
+}
+
+.send {
+    background: white;
+    color: black;
+    border: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    font-size: 19px;
+    cursor: pointer;
+}
+
+.send:hover {
+    background: #ddd;
+}
+
+.disclaimer {
+    text-align: center;
+    font-size: 11px;
+    color: #999;
+    margin-top: 12px;
+}
+
+/* Light theme */
+body.light {
+    background: #fff;
+    color: #222;
+}
+
+body.light .sidebar {
+    background: #f3f3f3;
+}
+
+body.light .new-chat,
+body.light .topbar button {
+    color: #222;
+    border-color: #ccc;
+}
+
+body.light .sidebar-bottom button {
+    color: #222;
+}
+
+body.light .history-item:hover {
+    background: #ddd;
+}
+
+body.light .topbar {
+    border-color: #ddd;
+}
+
+body.light .input-box {
+    background: #f3f3f3;
+    border-color: #ccc;
+}
+
+body.light textarea {
+    color: #222;
+}
+
+body.light .avatar {
+    background: #ddd;
+    color: #222;
+}
+
+body.light .user .avatar {
+    background: #6758d9;
+    color: white;
+}
+
+body.light .message-content button {
+    background: #eee;
+    color: #222;
+}
+
+/* Mobile */
+@media(max-width: 650px) {
+    .sidebar {
+        position: fixed;
+        left: -270px;
+        top: 0;
+        bottom: 0;
+        z-index: 10;
+    }
+
+    .sidebar.open {
+        left: 0;
+    }
+
+    .topbar {
+        padding: 0 12px;
+    }
+
+    .messages {
+        padding: 15px 12px;
+    }
+
+    .welcome h1 {
+        font-size: 25px;
+    }
+
+    .input-area {
+        padding: 10px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="logo">✦ My AI</div>
+
+        <button class="new-chat" onclick="newChat()">
+            + New Chat
+        </button>
+
+        <div class="history" id="history"></div>
+
+        <div class="sidebar-bottom">
+            <button onclick="toggleTheme()">☀️ Change Theme</button>
+            <button onclick="clearHistory()">🗑 Clear History</button>
+        </div>
+
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <button onclick="toggleSidebar()">☰</button>
+            <h2>AI Assistant</h2>
+            <button onclick="newChat()">New Chat +</button>
+        </header>
+
+        <section class="messages" id="messages">
+
+            <div class="welcome" id="welcome">
+                <h1>What can I help with?</h1>
+                <p>Ask anything and start a conversation.</p>
+            </div>
+
+        </section>
+
+        <div class="input-area">
+
+            <div class="input-box">
+
+                <textarea
+                    id="userInput"
+                    placeholder="Message AI Assistant..."
+                    rows="1"
+                    onkeydown="handleKey(event)"
+                ></textarea>
+
+                <button class="send" onclick="sendMessage()">
+                    ↑
+                </button>
+
+            </div>
+
+            <p class="disclaimer">
+                AI can make mistakes. Check important information.
+            </p>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script>
+
+let chats = JSON.parse(localStorage.getItem("myAIChats") || "[]");
+let currentChat = null;
+
+function saveChats() {
+    localStorage.setItem("myAIChats", JSON.stringify(chats));
+}
+
+function newChat() {
+    currentChat = {
+        id: Date.now(),
+        title: "New Chat",
+        messages: []
+    };
+
+    chats.unshift(currentChat);
+    saveChats();
+
+    renderMessages();
+    renderHistory();
+
+    document.getElementById("sidebar").classList.remove("open");
+}
+
+function renderHistory() {
+    const history = document.getElementById("history");
+    history.innerHTML = "";
+
+    chats.forEach(chat => {
+        const item = document.createElement("div");
+        item.className = "history-item";
+        item.textContent = chat.title;
+        item.onclick = () => openChat(chat.id);
+        history.appendChild(item);
+    });
+}
+
+function openChat(id) {
+    currentChat = chats.find(c => c.id === id);
+    renderMessages();
+}
+
+function renderMessages() {
+    const container = document.getElementById("messages");
+    container.innerHTML = "";
+
+    if (!currentChat || currentChat.messages.length === 0) {
+        container.innerHTML = `
+            <div class="welcome">
+                <h1>What can I help with?</h1>
+                <p>Ask anything and start a conversation.</p>
+            </div>`;
+        return;
+    }
+
+    currentChat.messages.forEach(msg => {
+        addMessageToScreen(msg.role, msg.text);
+    });
+
+    container.scrollTop = container.scrollHeight;
+}
+
+function addMessageToScreen(role, text) {
+    const container = document.getElementById("messages");
+
+    const message = document.createElement("div");
+    message.className = "message " + role;
+
+    const avatar = document.createElement("div");
+    avatar.className = "avatar";
+    avatar.textContent = role === "user" ? "Y" : "✦";
+
+    const content = document.createElement("div");
+    content.className = "message-content";
+
+    const paragraph = document.createElement("div");
+    paragraph.textContent = text;
+    content.appendChild(paragraph);
+
+    if (role === "assistant") {
+        const copy = document.createElement("button");
+        copy.textContent = "Copy";
+        copy.onclick = () => {
+            navigator.clipboard.writeText(text);
+            copy.textContent = "Copied!";
+        };
+        content.appendChild(copy);
+    }
+
+    message.appendChild(avatar);
+    message.appendChild(content);
+    container.appendChild(message);
+
+    container.scrollTop = container.scrollHeight;
+}
+
+function handleKey(event) {
+    if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        sendMessage();
+    }
+}
+
+async function sendMessage() {
+    const input = document.getElementById("userInput");
+    const text = input.value.trim();
+
+    if (!text) return;
+
+    if (!currentChat) newChat();
+
+    input.value = "";
+
+    currentChat.messages.push({
+        role: "user",
+        text: text
+    });
+
+    if (currentChat.messages.length === 1) {
+        currentChat.title = text.slice(0, 35);
+    }
+
+    addMessageToScreen("user", text);
+    saveChats();
+    renderHistory();
+
+    const loading = document.createElement("div");
+    loading.className = "message";
+    loading.id = "loading";
+
+    const avatar = document.createElement("div");
+    avatar.className = "avatar";
+    avatar.textContent = "✦";
+
+    const content = document.createElement("div");
+    content.className = "message-content";
+    content.textContent = "Thinking...";
+
+    loading.appendChild(avatar);
+    loading.appendChild(content);
+
+    document.getElementById("messages").appendChild(loading);
+
+    try {
+        const response = await getAIResponse(text);
+
+        document.getElementById("loading")?.remove();
+
+        currentChat.messages.push({
+            role: "assistant",
+            text: response
+        });
+
+        addMessageToScreen("assistant", response);
+        saveChats();
+
+    } catch (error) {
+        document.getElementById("loading")?.remove();
+        addMessageToScreen(
+            "assistant",
+            "Sorry, something went wrong. Please try again."
+        );
+    }
+}
+
+/*
+  DEMO AI RESPONSES
+
+  Connect your secure backend here to use
+  a real AI model.
+*/
+
+async function getAIResponse(text) {
+
+    await new Promise(resolve => setTimeout(resolve, 900));
+
+    const lower = text.toLowerCase();
+
+    if (lower.includes("hello") || lower.includes("hi")) {
+        return "Hello! Welcome to My AI Assistant. How can I help you today?";
+    }
+
+    if (lower.includes("who are you")) {
+        return "I am your AI Assistant. I can help you with learning, writing, ideas and questions.";
+    }
+
+    if (lower.includes("help")) {
+        return "Of course! Tell me what you need help with, and I will do my best to assist you.";
+    }
+
+    if (lower.includes("thank")) {
+        return "You're welcome! Feel free to ask me anything else.";
+    }
+
+    return "Thanks for your question! This is currently the demo version of My AI Assistant. Connect a real AI API through a secure backend to receive intelligent answers to any question.";
+}
+
+function toggleTheme() {
+    document.body.classList.toggle("light");
+}
+
+function toggleSidebar() {
+    document.getElementById("sidebar").classList.toggle("open");
+}
+
+function clearHistory() {
+    if (confirm("Delete all chat history?")) {
+        chats = [];
+        currentChat = null;
+        saveChats();
+        renderHistory();
+        renderMessages();
+    }
+}
+
+renderHistory();
+
+if (chats.length > 0) {
+    openChat(chats[0].id);
+}
+
+</script>
+
+</body>
+</html>
